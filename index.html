@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Okhai — Brand Research Boards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════ */
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-snap-type:y mandatory; }
+body { font-family:Inter,sans-serif; background:#1a1410; color:#fff; overflow-x:hidden; }
+
+/* Subtle warm paper texture overlay on body */
+body::before {
+  content:''; position:fixed; inset:0; z-index:9999;
+  pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════
+   NAV
+   ═══════════════════════════════════════════ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; gap:0;
+  background:rgba(20,14,10,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  overflow-x:auto; white-space:nowrap;
+  height:56px; padding:0 8px;
+}
+nav a {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:8px 14px; border-radius:6px;
+  color:rgba(255,255,255,.55);
+  text-decoration:none; font-size:12px; font-weight:500;
+  letter-spacing:.3px; transition:.2s;
+  flex-shrink:0;
+}
+nav a:hover, nav a.active { color:#fff; background:rgba(255,255,255,.08); }
+nav a .num {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border-radius:50%;
+  background:rgba(255,255,255,.08);
+  font-size:10px; font-weight:700;
+}
+
+/* ═══════════════════════════════════════════
+   SECTIONS
+   ═══════════════════════════════════════════ */
+section {
+  min-height:100vh; scroll-snap-align:start;
+  padding:72px 24px 40px;
+  position:relative; overflow:hidden;
+}
+.board-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(24px,5vw,42px); font-weight:700;
+  margin-bottom:4px;
+}
+.board-sub {
+  font-size:clamp(13px,1.6vw,18px);
+  color:rgba(255,255,255,.5);
+  font-weight:300;
+  margin-bottom:20px;
+}
+
+/* collage helpers */
+.collage {
+  position:relative;
+  width:100%; max-width:1400px; margin:0 auto;
+  min-height:calc(100vh - 160px);
+}
+.collage > * {
+  position:absolute; overflow:hidden;
+  border-radius:8px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transition:transform .3s ease, box-shadow .3s ease;
+}
+.collage > *:hover {
+  transform:scale(1.02) !important;
+  box-shadow:0 12px 48px rgba(0,0,0,.6);
+  z-index:10;
+}
+/* Polaroid frame effect for some cards */
+.collage .polaroid {
+  padding:8px 8px 32px 8px;
+  background:#f5f0e8;
+  border-radius:3px;
+  box-shadow:0 4px 16px rgba(0,0,0,.5);
+}
+.collage .polaroid img { border-radius:2px; }
+.collage .polaroid::after {
+  content:''; position:absolute;
+  bottom:8px; left:50%; transform:translateX(-50%);
+  width:60%; height:1px;
+}
+/* Scrapbook pin effect */
+.collage .pinned::before {
+  content:'●'; position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+  font-size:14px; color:#d4a574; z-index:5;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+/* Washi tape decorative strip */
+.collage .washi {
+  border-left:4px solid rgba(212,165,116,.3);
+  border-right:4px solid rgba(212,165,116,.15);
+}
+
+/* Collage tilt variants for scrappy feel */
+.collage .tilt1 { transform:rotate(-1deg); }
+.collage .tilt2 { transform:rotate(1.5deg); }
+.collage .tilt3 { transform:rotate(-.8deg); }
+.collage .tilt4 { transform:rotate(2deg); }
+.collage .tilt1:hover,
+.collage .tilt2:hover,
+.collage .tilt3:hover,
+.collage .tilt4:hover { transform:scale(1.02) rotate(0deg) !important; }
+/* Tape effect — like masking tape holding the card */
+.collage .taped::before {
+  content:''; position:absolute; top:-4px; left:30%; width:40%; height:16px;
+  background:rgba(212,180,140,.25);
+  border-radius:2px;
+  transform:rotate(-1deg);
+  z-index:3;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+  backdrop-filter:blur(1px);
+}
+.collage img { width:100%; height:100%; object-fit:cover; display:block; }
+.collage .label {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:16px 14px 12px;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));
+  font-size:12px; font-weight:500; letter-spacing:.3px;
+}
+.grain::after {
+  content:''; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+/* ═══════════════════════════════════════════
+   LANDING
+   ═══════════════════════════════════════════ */
+#landing {
+  display:flex; align-items:center; justify-content:center;
+  text-align:center;
+  background:radial-gradient(ellipse at 30% 20%,#3a2518 0%,#1a1410 70%);
+}
+#landing .hero-img {
+  position:absolute; inset:0; z-index:0;
+  background:
+    linear-gradient(135deg,rgba(26,20,16,.6) 0%,rgba(26,20,16,.2) 50%,rgba(212,165,116,.15) 100%),
+    url('https://images.pexels.com/photos/6461513/pexels-photo-6461513.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover;
+  opacity:.85;
+}
+#landing .content { position:relative; z-index:1; max-width:720px; }
+#landing h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,7vw,72px); font-weight:900;
+  line-height:1.1;
+}
+#landing h1 span { color:#d4a574; }
+#landing .sub {
+  font-size:clamp(14px,2vw,22px); color:rgba(255,255,255,.6);
+  margin:16px 0 12px; font-weight:300;
+}
+#landing .tagline { font-family:Caveat,cursive; font-size:clamp(18px,2.5vw,30px); color:#d4a574; }
+#landing .scroll-hint {
+  margin-top:40px; font-size:13px; color:rgba(255,255,255,.3);
+  animation:bounce 2s infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+/* ═══════════════════════════════════════════
+   BOARD 1: PHILOSOPHY
+   ═══════════════════════════════════════════ */
+#philosophy { background:#1f1812; }
+#philosophy .collage > .card1 { top:2%; left:3%; width:38%; height:44%; }
+#philosophy .collage > .card2 { top:2%; right:3%; width:26%; height:30%; }
+#philosophy .collage > .card3 { top:35%; right:3%; width:26%; height:30%; }
+#philosophy .collage > .card4 { top:48%; left:3%; width:22%; height:28%; }
+#philosophy .collage > .card5 { top:48%; left:28%; width:26%; height:28%; }
+#philosophy .collage > .card6 { bottom:4%; left:3%; width:58%; height:auto; }
+.values-grid {
+  display:flex; gap:10px; flex-wrap:wrap;
+  background:rgba(212,165,116,.12);
+  border:1px solid rgba(212,165,116,.2);
+  border-radius:10px; padding:18px;
+}
+.values-grid .pill {
+  background:rgba(212,165,116,.15);
+  border:1px solid rgba(212,165,116,.25);
+  padding:8px 16px; border-radius:50px;
+  font-size:12px; font-weight:500; color:#d4a574;
+}
+
+/* ═══════════════════════════════════════════
+   BOARD 2: CONSUMER
+   ═══════════════════════════════════════════ */
+#consumer { background:#1a1512; }
+#consumer .collage > .card1 { top:2%; left:2%; width:32%; height:40%; }
+#consumer .collage > .card2 { top:2%; left:36%; width:28%; height:46%; }
+#consumer .collage > .card3 { top:2%; right:2%; width:30%; height:36%; }
+#consumer .collage > .card4 { bottom:4%; left:2%; width:28%; height:auto; }
+#consumer .collage > .card5 { bottom:4%; left:32%; width:38%; height:auto; }
+#consumer .collage > .card6 { bottom:4%; right:2%; width:28%; height:auto; }
+.persona-card {
+  background:linear-gradient(135deg,rgba(212,165,116,.12),rgba(212,165,116,.04));
+  border:1px solid rgba(212,165,116,.2);
+  border-radius:10px; padding:18px;
+}
+.persona-card h3 { font-size:15px; color:#d4a574; margin-bottom:8px; }
+.persona-card .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.persona-card .tag {
+  background:rgba(255,255,255,.06);
+  padding:4px 12px; border-radius:50px;
+  font-size:11px; color:rgba(255,255,255,.7);
+}
+.persona-card .quote {
+  font-family:Caveat,cursive; font-size:18px; color:#d4a574;
+  margin-top:8px;
+}
+
+/* ═══════════════════════════════════════════
+   BOARD 3: INSPIRATION
+   ═══════════════════════════════════════════ */
+#inspiration { background:#161210; }
+#inspiration .collage > .card1 { top:2%; left:2%; width:24%; height:32%; }
+#inspiration .collage > .card2 { top:2%; left:27%; width:24%; height:32%; }
+#inspiration .collage > .card3 { top:2%; left:52%; width:28%; height:38%; }
+#inspiration .collage > .card4 { top:2%; right:2%; width:18%; height:24%; }
+#inspiration .collage > .card5 { top:28%; right:2%; width:18%; height:24%; }
+#inspiration .collage > .card6 { top:36%; left:2%; width:22%; height:28%; }
+#inspiration .collage > .card7 { top:36%; left:26%; width:22%; height:28%; }
+#inspiration .collage > .card8 { bottom:4%; left:2%; width:48%; height:auto; }
+#inspiration .collage > .card9 { bottom:4%; right:2%; width:22%; height:auto; }
+.inspo-tag {
+  position:absolute; top:8px; left:8px; z-index:2;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(4px);
+  padding:4px 10px; border-radius:4px;
+  font-size:10px; font-weight:600; letter-spacing:.5px; text-transform:uppercase;
+}
+
+/* ═══════════════════════════════════════════
+   BOARD 4: COLOR
+   ═══════════════════════════════════════════ */
+#color { background:#181410; }
+.color-strip {
+  display:flex; border-radius:8px; overflow:hidden; height:80px;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.color-strip .swatch { flex:1; position:relative; cursor:pointer; transition:flex .3s; }
+.color-strip .swatch:hover { flex:2; }
+.color-strip .swatch .hex {
+  position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+  font-size:10px; font-weight:600; opacity:0; transition:.2s;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+.color-strip .swatch:hover .hex { opacity:1; }
+.color-section { margin-bottom:16px; }
+.color-section h4 { font-size:13px; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.color-swatches { display:flex; gap:6px; }
+.color-swatches .dot {
+  width:36px; height:36px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+.color-swatches .dot .lbl {
+  text-align:center; font-size:8px; margin-top:2px; opacity:0; transition:.2s;
+}
+.color-swatches .dot:hover .lbl { opacity:1; }
+
+/* ═══════════════════════════════════════════
+   BOARD 5: MOOD
+   ═══════════════════════════════════════════ */
+#mood { background:#1c1510; }
+#mood .collage > .card1 { top:2%; left:2%; width:42%; height:50%; }
+#mood .collage > .card2 { top:2%; right:2%; width:26%; height:36%; }
+#mood .collage > .card3 { top:40%; right:2%; width:26%; height:auto; }
+#mood .collage > .card4 { bottom:4%; left:2%; width:20%; height:auto; }
+#mood .collage > .card5 { bottom:4%; left:24%; width:24%; height:auto; }
+#mood .collage > .card6 { bottom:4%; left:50%; width:28%; height:auto; }
+.mood-words {
+  display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+  margin:12px 0;
+}
+.mood-words span {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(14px,2vw,22px);
+  padding:4px 14px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:50px;
+  color:rgba(255,255,255,.5);
+  transition:.3s;
+}
+.mood-words span:hover { color:#d4a574; border-color:#d4a574; }
+
+/* ═══════════════════════════════════════════
+   BOARD 6: COLLECTION
+   ═══════════════════════════════════════════ */
+#collection { background:#14100c; }
+.look-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:12px; max-width:1400px; margin:0 auto;
+}
+.look-card {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:10px; overflow:hidden;
+  transition:.3s;
+}
+.look-card:hover { transform:translateY(-4px); border-color:rgba(212,165,116,.3); }
+.look-card .thumb {
+  height:200px; background:#2a221c; position:relative; overflow:hidden;
+}
+.look-card .thumb .craft-badge {
+  position:absolute; top:8px; left:8px;
+  background:rgba(0,0,0,.7); padding:4px 10px; border-radius:4px;
+  font-size:9px; font-weight:600; text-transform:uppercase;
+  letter-spacing:.3px;
+}
+.look-card .info { padding:14px; }
+.look-card .info h4 { font-size:13px; font-weight:600; margin-bottom:2px; }
+.look-card .info .cat { font-size:11px; color:rgba(255,255,255,.4); margin-bottom:6px; }
+.look-card .info .colors { display:flex; gap:4px; }
+.look-card .info .colors .dot { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.15); }
+
+/* ═══════════════════════════════════════════
+   TEXT BLOCKS (inside collage)
+   ═══════════════════════════════════════════ */
+.text-block {
+  padding:20px; border-radius:10px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  backdrop-filter:blur(6px);
+  font-size:13px; line-height:1.6;
+  color:rgba(255,255,255,.8);
+}
+.text-block h3 { font-family:'Playfair Display',serif; font-size:18px; color:#d4a574; margin-bottom:6px; }
+.text-block.quote { font-family:Caveat,cursive; font-size:20px; color:#d4a574; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media(max-width:768px){
+  .collage { position:relative; display:flex; flex-direction:column; gap:12px; min-height:auto; }
+  .collage > * { position:relative; top:auto!important; left:auto!important; right:auto!important; bottom:auto!important; width:100%!important; height:auto!important; min-height:180px; }
+  .collage img { height:220px; }
+  nav { justify-content:flex-start; gap:0; }
+  nav a { font-size:11px; padding:6px 10px; }
+  nav a .num { display:none; }
+  .look-grid { grid-template-columns:1fr; }
+}
+
+/* ═══════════════════════════════════════════
+   RESEARCH LIBRARY
+   ═══════════════════════════════════════════ */
+#research {
+  background:#12100e;
+  min-height:auto;
+  padding-bottom:60px;
+}
+#research .board-title { margin-bottom:16px; }
+.research-doc {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;
+  margin-bottom:12px;
+  overflow:hidden;
+}
+.research-doc summary {
+  padding:16px 20px;
+  cursor:pointer;
+  font-family:'Playfair Display',serif;
+  font-size:17px;
+  font-weight:600;
+  color:#d4a574;
+  transition:.2s;
+  user-select:none;
+}
+.research-doc summary:hover { background:rgba(212,165,116,.08); }
+.research-doc summary::-webkit-details-marker { color:#d4a574; }
+.research-doc[open] summary { border-bottom:1px solid rgba(255,255,255,.06); }
+.research-doc .body {
+  padding:20px 24px;
+  max-height:70vh;
+  overflow-y:auto;
+  font-size:14px;
+  line-height:1.7;
+  color:rgba(255,255,255,.85);
+}
+.research-doc .body h2,
+.research-doc .body h3,
+.research-doc .body h4,
+.research-doc .body h5 {
+  font-family:'Playfair Display',serif;
+  color:#d4a574;
+  margin:20px 0 8px;
+}
+.research-doc .body h2 { font-size:22px; }
+.research-doc .body h3 { font-size:18px; }
+.research-doc .body h4 { font-size:15px; }
+.research-doc .body p { margin:8px 0; }
+.research-doc .body ul, .research-doc .body ol { margin:6px 0 6px 18px; }
+.research-doc .body li { margin:3px 0; }
+.research-doc .body blockquote {
+  border-left:3px solid #d4a574;
+  padding:8px 16px;
+  margin:10px 0;
+  background:rgba(212,165,116,.06);
+  border-radius:0 6px 6px 0;
+  color:rgba(255,255,255,.7);
+  font-style:italic;
+}
+.research-doc .body hr {
+  border:none;
+  border-top:1px solid rgba(255,255,255,.08);
+  margin:20px 0;
+}
+.research-doc .body table {
+  width:100%;
+  border-collapse:collapse;
+  margin:10px 0;
+  font-size:13px;
+}
+.research-doc .body th, .research-doc .body td {
+  border:1px solid rgba(255,255,255,.1);
+  padding:6px 10px;
+  text-align:left;
+}
+.research-doc .body th {
+  background:rgba(212,165,116,.1);
+  color:#d4a574;
+  font-weight:600;
+}
+.research-doc .body strong { color:rgba(255,255,255,.9); }
+.research-doc .body code {
+  background:rgba(0,0,0,.3);
+  padding:2px 6px;
+  border-radius:3px;
+  font-size:13px;
+}
+.research-doc .body pre {
+  background:rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:6px;
+  padding:12px;
+  overflow-x:auto;
+  font-size:13px;
+  line-height:1.4;
+  color:rgba(255,255,255,.7);
+}
+.research-doc .body a { color:#d4a574; }
+.research-doc .body .md-table-wrap { overflow-x:auto; }
+
+/* scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#1a1410; }
+::-webkit-scrollbar-thumb { background:#3a2518; border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:#5a3a28; }
+
+/* section label watermark */
+.section-label {
+  position:absolute; top:72px; right:24px;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(60px,10vw,120px);
+  font-weight:900; color:rgba(255,255,255,.03);
+  pointer-events:none; line-height:1;
+  z-index:0;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#landing" class="active"><span class="num">⌂</span> Home</a>
+  <a href="#philosophy"><span class="num">1</span> Philosophy</a>
+  <a href="#consumer"><span class="num">2</span> Consumer</a>
+  <a href="#inspiration"><span class="num">3</span> Inspiration</a>
+  <a href="#color"><span class="num">4</span> Color</a>
+  <a href="#mood"><span class="num">5</span> Mood</a>
+  <a href="#collection"><span class="num">6</span> Collection</a>
+  <a href="#research"><span class="num">&#9776;</span> Research</a>
+</nav>
+
+<!-- ═══ LANDING ═══ -->
+<section id="landing">
+  <div class="hero-img"></div>
+  <div class="content">
+    <div style="margin-bottom:20px;">
+      <img src="https://okhai.org/cdn/shop/files/logo_80ae797a-7d6a-4481-8e79-be374f276de0.jpg?v=1716888365&width=300" alt="Okhai" style="height:50px;opacity:.9;">
+    </div>
+    <h1>Okhai<br><span>Brand Research Boards</span></h1>
+    <p class="sub">A comprehensive visual study of India's premier artisan-led sustainable fashion brand</p>
+    <p class="tagline">"Look Fabulous while Empowering Artisans"</p>
+    <p class="scroll-hint">↓ Scroll to explore all 6 boards</p>
+  </div>
+</section>
+
+<!-- ═══ BOARD 1: PHILOSOPHY ═══ -->
+<section id="philosophy">
+  <div class="section-label">Philosophy</div>
+  <div style="position:relative;z-index:1;max-width:1400px;margin:0 auto;">
+    <h2 class="board-title">Brand Philosophy</h2>
+    <p class="board-sub">The soul, mission &amp; values that define Okhai</p>
+    <div class="collage">
+      <!-- card1: founder story -->
+      <div class="card1 grain tilt2 taped" style="border-radius:10px;overflow:hidden;">
+        <img src="https://images.pexels.com/photos/31019536/pexels-photo-31019536.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Artisan working" loading="lazy">
+        <div class="label" style="font-size:13px;font-weight:600;">Ramiben &amp; the birth of Okhai —<br><span style="font-weight:300;font-size:11px;">A craftswoman who mobilized a community after drought</span></div>
+      </div>
+      <!-- card2: empowerment -->
+      <div class="card2 grain polaroid pinned" style="border-radius:10px;overflow:hidden;">
+        <img src="https://images.pexels.com/photos/11514394/pexels-photo-11514394.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Women empowerment" loading="lazy">
+        <div class="label">&#9656; Women Empowerment</div>
+      </div>
+      <!-- card3: sustainability -->
+      <div class="card3">
+        <div class="text-block" style="height:100%;">
+          <h3>&#9670; Core Values</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <span class="pill">Women Empowerment</span>
+            <span class="pill">Craft Preservation</span>
+            <span class="pill">Collaborative Design</span>
+            <span class="pill">Sustainability</span>
+            <span class="pill">Circularity</span>
+            <span class="pill">Authenticity</span>
+            <span class="pill">Quality &amp; Comfort</span>
+          </div>
+          <p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:8px;">
+            "Sanctuary where women and rural artisans can grow, flourish, and be the best version of themselves"
+          </p>
+          <p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:6px;">
+            &#9656; 30,000+ artisans empowered<br>
+            &#9656; Zero-waste manufacturing<br>
+            &#9656; 100% handcrafted &amp; authentic<br>
+            &#9656; Circular fashion: resell button
+          </p>
+        </div>
+      </div>
+      <!-- card4: craft preservation -->
+      <div class="card4 grain tilt3 taped">
+        <img src="https://images.pexels.com/photos/9339397/pexels-photo-9339397.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Craft" loading="lazy">
+        <div class="label">&#9656; Craft Preservation</div>
+      </div>
+      <!-- card5: collaborative design -->
+      <div class="card5 tilt4">
+        <div class="text-block" style="height:100%;">
+          <h3>&#9670; Design Philosophy</h3>
+          <p style="font-size:12px;">Bottom-up, not top-down.</p>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:6px;">
+            "Artisans are not just executing designs — they are actively contributing to them."<br><br>
+            Designers + Artisans + Marketers co-create every collection. Each piece is intentionally unique.
+          </p>
+        </div>
+      </div>
+      <!-- card6: tagline bottom -->
+      <div class="card6 text-block quote tilt1" style="text-align:center;">
+        "Every purchase helps make fashion ethical, circular and revives centuries-old crafts."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOARD 2: CONSUMER ═══ -->
+<section id="consumer">
+  <div class="section-label">Consumer</div>
+  <div style="position:relative;z-index:1;max-width:1400px;margin:0 auto;">
+    <h2 class="board-title">Target Consumer</h2>
+    <p class="board-sub">Who buys Okhai — The Conscious Professional</p>
+    <div class="collage">
+      <div class="card1 grain polaroid pinned">
+        <img src="https://images.pexels.com/photos/7163426/pexels-photo-7163426.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Working woman" loading="lazy">
+        <div class="label">Priya, 32 — Marketing Manager, Mumbai</div>
+      </div>
+      <div class="card2 tilt3">
+        <div class="persona-card" style="height:100%;">
+          <h3>Persona: Priya — The Conscious Professional</h3>
+          <div class="row">
+            <span class="tag">&#128205; Mumbai</span>
+            <span class="tag">&#128188; Marketing Manager</span>
+            <span class="tag">&#128179; ₹50K–₹1.5L/mo</span>
+            <span class="tag">&#127891; Post-Graduate</span>
+            <span class="tag">&#128747; 30 years old</span>
+          </div>
+          <div style="margin:10px 0;">
+            <strong style="font-size:12px;color:rgba(255,255,255,.5);">VALUES</strong>
+            <div class="row">
+              <span class="tag">Sustainability</span>
+              <span class="tag">Quality over Quantity</span>
+              <span class="tag">Indian Heritage</span>
+              <span class="tag">Ethical Fashion</span>
+              <span class="tag">Craftsmanship</span>
+            </div>
+          </div>
+          <div style="margin:10px 0;">
+            <strong style="font-size:12px;color:rgba(255,255,255,.5);">SHOPPING BEHAVIOR</strong>
+            <div class="row">
+              <span class="tag">Online-first</span>
+              <span class="tag">Instagram discovery</span>
+              <span class="tag">Reads product stories</span>
+              <span class="tag">Premium for quality</span>
+            </div>
+          </div>
+          <p class="quote">"I want to look good AND feel good about what I wear."</p>
+        </div>
+      </div>
+      <div class="card3 grain polaroid">
+        <img src="https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Wardrobe" loading="lazy">
+        <div class="label">Her wardrobe: versatile pieces for work → weekend → festive</div>
+      </div>
+      <div class="card4 tilt4">
+        <div class="text-block" style="height:100%;">
+          <h3>&#9670; Secondary Persona</h3>
+          <p style="font-size:12px;"><strong>Ananya — The Global Indian</strong></p>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);">
+            Lives in US/UK. Wants Indian roots + modern style. Values authenticity. Ships worldwide via okhai.org.
+          </p>
+        </div>
+      </div>
+      <div class="card5 text-block quote tilt1" style="text-align:center;">
+        "When I buy an Okhai kurta, I'm creating another working woman in rural India."
+      </div>
+      <div class="card6">
+        <div class="text-block" style="height:100%;">
+          <h3>&#9670; Consumer Insights</h3>
+          <p style="font-size:11px;color:rgba(255,255,255,.6);">
+            &#9656; Seeks meaning in purchases<br>
+            &#9656; Avoids fast fashion<br>
+            &#9656; Supports women-led initiatives<br>
+            &#9656; Values storytelling &amp; transparency<br>
+            &#9656; Willing to invest in timeless pieces
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOARD 3: INSPIRATION ═══ -->
+<section id="inspiration">
+  <div class="section-label">Inspiration</div>
+  <div style="position:relative;z-index:1;max-width:1400px;margin:0 auto;">
+    <h2 class="board-title">Inspiration Board</h2>
+    <p class="board-sub">Landscape · Craft · Culture · Nature · Architecture</p>
+    <div class="collage">
+      <div class="card1 grain tilt2 taped">
+        <span class="inspo-tag">Landscape</span>
+        <img src="https://images.pexels.com/photos/28949994/pexels-photo-28949994.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Kutch desert" loading="lazy">
+        <div class="label">Rann of Kutch — the stark beauty of Gujarat</div>
+      </div>
+      <div class="card2 grain tilt1">
+        <span class="inspo-tag">Craft</span>
+        <img src="https://images.pexels.com/photos/3838685/pexels-photo-3838685.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Embroidery close up" loading="lazy">
+        <div class="label">Rabari embroidery — geometric, colorful, mirror-work</div>
+      </div>
+      <div class="card3 grain tilt3">
+        <span class="inspo-tag">Culture &amp; People</span>
+        <img src="https://images.pexels.com/photos/29026115/pexels-photo-29026115.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Indian artisan" loading="lazy">
+        <div class="label">The women behind the stitches — Rabari tribe, Gujarat</div>
+      </div>
+      <div class="card4 grain polaroid pinned">
+        <span class="inspo-tag">Nature Motif</span>
+        <img src="https://images.pexels.com/photos/20831772/pexels-photo-20831772.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Constellation" loading="lazy">
+        <div class="label">Constellations — inspired their mirror work collection</div>
+      </div>
+      <div class="card5 grain tilt4">
+        <span class="inspo-tag">Architecture</span>
+        <img src="https://images.pexels.com/photos/7417029/pexels-photo-7417029.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Stepwell" loading="lazy">
+        <div class="label">Gujarati stepwells — geometric patterns, shadow play</div>
+      </div>
+      <div class="card6 grain tilt2">
+        <span class="inspo-tag">Texture</span>
+        <img src="https://images.pexels.com/photos/235525/pexels-photo-235525.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Cotton textile" loading="lazy">
+        <div class="label">Handloom cotton — the canvas for all crafts</div>
+      </div>
+      <div class="card7 grain tilt3 taped">
+        <span class="inspo-tag">Motif</span>
+        <img src="https://images.pexels.com/photos/19212469/pexels-photo-19212469.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Colorful threads" loading="lazy">
+        <div class="label">Colorful threads — the palette of Rabari embroidery</div>
+      </div>
+      <div class="card8 text-block" style="text-align:center;">
+        <h3>&#9670; Key Crafts Used by Okhai</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0;">
+          <span class="pill">Rabari Embroidery</span>
+          <span class="pill">Mirror Work (Abhla)</span>
+          <span class="pill">Appliqué</span>
+          <span class="pill">Ajrakh Block Print</span>
+          <span class="pill">Suf Embroidery</span>
+          <span class="pill">Bead Work</span>
+          <span class="pill">Ikat</span>
+          <span class="pill">Chikankari</span>
+          <span class="pill">Patchwork</span>
+          <span class="pill">Kalamkari</span>
+        </div>
+      </div>
+      <div class="card9 text-block quote">
+        "The Rabari women give a new dimension to the stark landscape of Kutch, through colorful threads and vivid imagination."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOARD 4: COLOR ═══ -->
+<section id="color">
+  <div class="section-label">Color</div>
+  <div style="position:relative;z-index:1;max-width:1000px;margin:0 auto;">
+    <h2 class="board-title">Color Board</h2>
+    <p class="board-sub">Okhai's signature palette — Earth meets Vibrancy</p>
+
+    <div style="margin-bottom:24px;">
+      <h4 style="font-size:13px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Earth Base</h4>
+      <div class="color-strip">
+        <div class="swatch" style="background:#D2B48C;"><span class="hex">#D2B48C</span></div>
+        <div class="swatch" style="background:#C2B280;"><span class="hex">#C2B280</span></div>
+        <div class="swatch" style="background:#CC5533;"><span class="hex">#CC5533</span></div>
+        <div class="swatch" style="background:#8B4513;"><span class="hex">#8B4513</span></div>
+        <div class="swatch" style="background:#A0522D;"><span class="hex">#A0522D</span></div>
+        <div class="swatch" style="background:#8FBC8F;"><span class="hex">#8FBC8F</span></div>
+        <div class="swatch" style="background:#556B2F;"><span class="hex">#556B2F</span></div>
+        <div class="swatch" style="background:#1B4D6B;"><span class="hex">#1B4D6B</span></div>
+        <div class="swatch" style="background:#0A192F;"><span class="hex">#0A192F</span></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <h4 style="font-size:13px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Accent Pops</h4>
+      <div class="color-strip">
+        <div class="swatch" style="background:#FF6B35;"><span class="hex">#FF6B35</span></div>
+        <div class="swatch" style="background:#DC143C;"><span class="hex">#DC143C</span></div>
+        <div class="swatch" style="background:#FF9933;"><span class="hex">#FF9933</span></div>
+        <div class="swatch" style="background:#FFD700;"><span class="hex">#FFD700</span></div>
+        <div class="swatch" style="background:#FFB6C1;"><span class="hex">#FFB6C1</span></div>
+        <div class="swatch" style="background:#2E8B57;"><span class="hex">#2E8B57</span></div>
+        <div class="swatch" style="background:#008080;"><span class="hex">#008080</span></div>
+        <div class="swatch" style="background:#C2185B;"><span class="hex">#C2185B</span></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <h4 style="font-size:13px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Neutrals + Mirror Shine</h4>
+      <div class="color-strip">
+        <div class="swatch" style="background:#FFFFF0;"><span class="hex">#FFFFF0</span></div>
+        <div class="swatch" style="background:#F5F5DC;"><span class="hex">#F5F5DC</span></div>
+        <div class="swatch" style="background:#FFFFFF;"><span class="hex">#FFFFFF</span></div>
+        <div class="swatch" style="background:#36454F;"><span class="hex">#36454F</span></div>
+        <div class="swatch" style="background:#000000;"><span class="hex">#000000</span></div>
+        <div class="swatch" style="background:#C0C0C0;box-shadow:inset 0 0 20px rgba(255,255,255,.3);"><span class="hex">Mirror</span></div>
+        <div class="swatch" style="background:#FFD700;box-shadow:inset 0 0 20px rgba(255,215,0,.4);"><span class="hex">Gold</span></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="text-block">
+        <h3>&#9670; Color Inspiration Sources</h3>
+        <p style="font-size:12px;color:rgba(255,255,255,.6);">
+          &#9656; Gujarat landscape: arid browns, indigo sky, golden sunsets<br>
+          &#9656; Rabari tribal dress: black + crimson + gold + mirror shine<br>
+          &#9656; Natural dyes: indigo, madder root, turmeric, pomegranate<br>
+          &#9656; Ajrakh block print: deep indigo + madder red + white
+        </p>
+      </div>
+      <div class="text-block">
+        <h3>&#9670; Color Mood</h3>
+        <p style="font-size:12px;color:rgba(255,255,255,.6);">
+          Overall: <strong>Warm · Earthy · Vibrant · Joyful</strong><br>
+          Contrast: Earthy base tones + bright accent pops<br>
+          Signature: Mirrors (abhla) add sparkle to every piece
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOARD 5: MOOD ═══ -->
+<section id="mood">
+  <div class="section-label">Mood</div>
+  <div style="position:relative;z-index:1;max-width:1400px;margin:0 auto;">
+    <h2 class="board-title">Mood Board</h2>
+    <p class="board-sub">Rooted · Handcrafted · Soulful · Warm · Empowered · Timeless · Conscious</p>
+    <div class="mood-words">
+      <span>ROOTED</span>
+      <span>HANDMADE</span>
+      <span>SOULFUL</span>
+      <span>WARM</span>
+      <span>EMPOWERED</span>
+      <span>TIMELESS</span>
+      <span>CONSCIOUS</span>
+      <span>VIBRANT</span>
+      <span>HEIRLOOM</span>
+    </div>
+    <div class="collage" style="min-height:55vh;">
+      <div class="card1 grain tilt1 taped" style="border-radius:10px;overflow:hidden;">
+        <img src="https://images.pexels.com/photos/7585853/pexels-photo-7585853.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="Hand embroidery" loading="lazy">
+        <div class="label">The soul of Okhai: hands that create magic with every stitch</div>
+      </div>
+      <div class="card2 grain tilt3">
+        <img src="https://images.pexels.com/photos/7248770/pexels-photo-7248770.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Cotton fabric" loading="lazy">
+        <div class="label">Texture: raw cotton, handloom, khadi</div>
+      </div>
+      <div class="card3 tilt2">
+        <div class="text-block" style="height:100%;">
+          <h3>&#9670; The Okhai Woman</h3>
+          <p style="font-size:12px;color:rgba(255,255,255,.7);">
+            She is confident, conscious, and curious.<br>
+            She dresses for herself — not for trends.<br>
+            She values the story behind every stitch.<br>
+            She is the modern Indian woman: rooted in heritage, reaching for the future.
+          </p>
+          <p class="quote" style="margin-top:10px;font-size:16px;">"Fashion with meaning"</p>
+        </div>
+      </div>
+      <div class="card4 grain tilt4 taped">
+        <img src="https://images.pexels.com/photos/6438729/pexels-photo-6438729.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Warm earth" loading="lazy">
+        <div class="label">Earthy warmth — terracotta, sand, rust</div>
+      </div>
+      <div class="card5 grain tilt1">
+        <img src="https://images.pexels.com/photos/36634905/pexels-photo-36634905.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Fashion" loading="lazy">
+        <div class="label">Modern silhouettes meet traditional crafts</div>
+      </div>
+      <div class="card6 text-block tilt3" style="text-align:center;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:8px;">
+          <span style="font-size:24px;">&#x1F33F;</span>
+          <span style="font-size:24px;">&#x2B50;</span>
+          <span style="font-size:24px;">&#x1F3F7;</span>
+          <span style="font-size:24px;">&#x1F9F6;</span>
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,.6);">
+          Old-world charm meets modern silhouette.<br>
+          Thoughtful, inclusive, impactful fashion.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOARD 6: COLLECTION ═══ -->
+<section id="collection">
+  <div class="section-label">Collection</div>
+  <div style="position:relative;z-index:1;max-width:1400px;margin:0 auto;">
+    <h2 class="board-title">Collection: "थार — Where the Desert Blooms"</h2>
+    <p class="board-sub">6 looks inspired by Okhai's Okhamandal roots — arid landscape meets vibrant Rabari craft</p>
+
+    <div class="look-grid">
+      <!-- Look 1 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#D2B48C,#C2B280);">
+          <span class="craft-badge">Reverse Appliqué</span>
+          <div style="position:absolute;bottom:10px;left:14px;right:14px;text-align:center;">
+            <div style="width:60%;height:4px;background:#8B4513;border-radius:2px;margin:0 auto 4px;"></div>
+            <div style="width:40%;height:4px;background:#8B4513;border-radius:2px;margin:0 auto;"></div>
+          </div>
+        </div>
+        <div class="info">
+          <h4>Look 1: Dawn Walk</h4>
+          <div class="cat">Shirtdress · Mid-length</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Sand beige cotton handloom with rust reverse appliqué pebble pattern</p>
+          <div class="colors">
+            <span class="dot" style="background:#D2B48C;" title="Sand"></span>
+            <span class="dot" style="background:#8B4513;" title="Rust"></span>
+            <span class="dot" style="background:#F5F5DC;" title="Cream"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Look 2 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#CC5533,#8B4513);">
+          <span class="craft-badge">Mirror Work + Rabari Stitch</span>
+          <div style="position:absolute;bottom:10px;left:14px;right:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+            <span style="width:10px;height:10px;border-radius:50%;background:silver;border:1px solid rgba(255,255,255,.3);"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:gold;border:1px solid rgba(255,255,255,.3);"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:silver;border:1px solid rgba(255,255,255,.3);"></span>
+          </div>
+        </div>
+        <div class="info">
+          <h4>Look 2: Dune</h4>
+          <div class="cat">Anti-fit Kurta + Wide-leg Pant Set</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Terracotta handloom with mirror constellation yoke, Rabari stitch borders</p>
+          <div class="colors">
+            <span class="dot" style="background:#CC5533;" title="Terracotta"></span>
+            <span class="dot" style="background:#FFD700;" title="Gold"></span>
+            <span class="dot" style="background:#1B4D6B;" title="Indigo"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Look 3 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#8FBC8F,#556B2F);">
+          <span class="craft-badge">Suf Embroidery + Beadwork</span>
+          <div style="position:absolute;bottom:10px;left:14px;display:flex;gap:2px;">
+            <span style="width:4px;height:14px;background:#FFB6C1;border-radius:2px;"></span>
+            <span style="width:4px;height:14px;background:#DC143C;border-radius:2px;"></span>
+            <span style="width:4px;height:14px;background:#FFD700;border-radius:2px;"></span>
+          </div>
+        </div>
+        <div class="info">
+          <h4>Look 3: Cactus Bloom</h4>
+          <div class="cat">Wrap Top + Flared Pants</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Sage cotton twill with dense floral Suf embroidery, beadwork buds on one shoulder</p>
+          <div class="colors">
+            <span class="dot" style="background:#8FBC8F;" title="Sage"></span>
+            <span class="dot" style="background:#FFB6C1;" title="Blush"></span>
+            <span class="dot" style="background:#DC143C;" title="Crimson"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Look 4 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#1B4D6B,#0A192F);">
+          <span class="craft-badge">Ajrakh Block Print + Mirrors</span>
+          <div style="position:absolute;bottom:10px;left:14px;width:70%;height:50%;opacity:.3;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.1) 4px,rgba(255,255,255,.1) 8px);"></div>
+        </div>
+        <div class="info">
+          <h4>Look 4: Indigo Night</h4>
+          <div class="cat">Ajrakh Jumpsuit</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Indigo-dyed Ajrakh block print cotton, relaxed fit, cinched waist with bead-tassel belt</p>
+          <div class="colors">
+            <span class="dot" style="background:#1B4D6B;" title="Indigo"></span>
+            <span class="dot" style="background:#FFFFFF;" title="White"></span>
+            <span class="dot" style="background:#C0C0C0;" title="Silver"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Look 5 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#1a1a1a,#333);">
+          <span class="craft-badge">Rabari Embroidery + Patchwork</span>
+          <div style="position:absolute;bottom:10px;left:14px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="width:12px;height:12px;background:#DC143C;border-radius:2px;opacity:.8;"></span>
+            <span style="width:12px;height:12px;background:#FFD700;border-radius:2px;opacity:.8;"></span>
+            <span style="width:12px;height:12px;background:#00FF7F;border-radius:2px;opacity:.6;"></span>
+          </div>
+        </div>
+        <div class="info">
+          <h4>Look 5: Rabari Queen</h4>
+          <div class="cat">Embroidered Jacket + A-line Skirt</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Black handloom base with dense Rabari embroidery in crimson/gold/sage, extensive mirrors</p>
+          <div class="colors">
+            <span class="dot" style="background:#000;" title="Black"></span>
+            <span class="dot" style="background:#DC143C;" title="Crimson"></span>
+            <span class="dot" style="background:#FFD700;" title="Gold"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Look 6 -->
+      <div class="look-card">
+        <div class="thumb" style="background:linear-gradient(135deg,#FFFFF0,#F5F5DC);">
+          <span class="craft-badge">All Crafts Combined</span>
+          <div style="position:absolute;bottom:10px;left:14px;right:14px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <span style="width:8px;height:8px;border-radius:50%;background:#DC143C;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:#FFD700;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:#1B4D6B;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:#8FBC8F;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:#CC5533;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:#FFB6C1;"></span>
+          </div>
+        </div>
+        <div class="info">
+          <h4>Look 6: Full Bloom</h4>
+          <div class="cat">Tiered Maxi Dress · Festive</div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px;">Ivory cotton maxi with ALL techniques: Suf yoke, appliqué tiers, block print borders, bead tassels</p>
+          <div class="colors">
+            <span class="dot" style="background:#FFFFF0;" title="Ivory"></span>
+            <span class="dot" style="background:#DC143C;" title="Crimson"></span>
+            <span class="dot" style="background:#FFD700;" title="Gold"></span>
+            <span class="dot" style="background:#1B4D6B;" title="Indigo"></span>
+            <span class="dot" style="background:#8FBC8F;" title="Sage"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- collection footer -->
+    <div style="max-width:1400px;margin:20px auto 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div class="text-block" style="text-align:center;">
+        <strong style="color:#d4a574;">Color Story</strong>
+        <div class="color-strip" style="height:20px;margin-top:6px;">
+          <div style="flex:1;background:#D2B48C;"></div>
+          <div style="flex:1;background:#CC5533;"></div>
+          <div style="flex:1;background:#8FBC8F;"></div>
+          <div style="flex:1;background:#1B4D6B;"></div>
+          <div style="flex:1;background:#000;"></div>
+          <div style="flex:1;background:#FFFFF0;"></div>
+        </div>
+      </div>
+      <div class="text-block" style="text-align:center;">
+        <strong style="color:#d4a574;">Sustainability</strong>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);">Zero-waste cutting · Natural fabrics · Natural dyes · Biodegradable packaging</p>
+      </div>
+      <div class="text-block" style="text-align:center;">
+        <strong style="color:#d4a574;">Craft Keywords</strong>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+          <span class="pill">Appliqué</span>
+          <span class="pill">Mirror Work</span>
+          <span class="pill">Ajrakh</span>
+          <span class="pill">Rabari Stitch</span>
+          <span class="pill">Suf</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESEARCH LIBRARY ═══ -->
+<section id="research">
+  <div class="section-label">Research</div>
+  <div style="position:relative;z-index:1;max-width:1000px;margin:0 auto;">
+    <h2 class="board-title">&#x1F4DA; Research Library</h2>
+    <p class="board-sub">Full content from all project documents — click to expand</p>
+
+    <details class="research-doc">
+      <summary>01 — Okhai Complete Brand Research</summary>
+      <div class="body">
+<h2>OKHAI — Complete Brand Research Document</h2>
+<h4>For NIFT Fashion Design Project: Brand Philosophy Board + Consumer Board + Collection</h4>
+<hr>
+<h3>1. BRAND IDENTITY</h3>
+<h4>Brand Name & Origin</h4>
+<ul>
+<li><strong>Okhai</strong> = derived from <strong>Okhamandal</strong> region of Gujarat (translates to "from Okha")</li>
+<li>The name now symbolizes "vibrant shades of happiness and beauty of handcrafted artistry from across India"</li>
+</ul>
+<h4>Founding Story</h4>
+<div class="md-table-wrap"><table><tr><th>Detail</th><th>Info</th></tr><tr><td>Founded</td><td>1999 as social enterprise; 2008 registered as trust (Okhai Centre for Empowerment); 2015 e-commerce launch</td></tr><tr><td>Parent</td><td>Tata Chemicals Society for Rural Development (TCSRD)</td></tr><tr><td>Founder</td><td><strong>Ramiben</strong> — a skilled appliqué artisan from Arambhada village, Okhamandal</td></tr><tr><td>Catalyst</td><td>Devastating drought in 1990s destroyed agriculture; tribal communities lost income source</td></tr><tr><td>Origin</td><td>Ramiben mobilized local women, got corporate support from Tata Chemicals, set up a collective</td></tr><tr><td>Current CEO</td><td>Manorath Dhillon (CEO & Creative Director)</td></tr><tr><td>Key Figure</td><td>Kirti Poonia — Head who transformed it from NGO to e-commerce business in 2015</td></tr></table></div>
+<h4>Scale & Impact</h4>
+<ul>
+<li>30,000+ artisans across India (started with small group in Gujarat)</li>
+<li>29+ villages involved</li>
+<li>Artisans earn ₹5,000–₹20,000/month depending on work</li>
+<li>70% of products = apparel</li>
+<li>90% of sales online</li>
+<li>Revenue crossed ₹1 crore in 2013; aiming ₹50 crore by 2025</li>
+<li>Goal: 1 lakh artisans by FY23</li>
+<li>13 retail outlets + Kala Ghoda flagship store (Mumbai)</li>
+<li>Online: okhai.org + Tata CLiQ, Amazon, Nykaa, Myntra, Jaypore</li>
+<li>1,92,000+ online followers</li>
+<hr>
+<h3>2. BRAND PHILOSOPHY — Core Values (For Philosophy Board)</h3>
+<h4>Value 1: Women Empowerment</h4>
+<blockquote>"Sanctuary where women and rural artisans can grow, flourish, and be the best version of themselves"</blockquote>
+<ul>
+<li>Rural women are the FACE of the brand (real photos on social media)</li>
+<li>Self-Help Groups (SHGs) are the backbone</li>
+<li>Women who never travelled alone now travel across India for exhibitions</li>
+<li>Creates financial independence and social status for women</li>
+<h4>Value 2: Craft Preservation & Revival</h4>
+<blockquote>"Bridging the gap between age-old craftsmanship and modern lifestyle"</blockquote>
+<ul>
+<li>Reviving dying crafts: Rabari embroidery, Ajrakh, Appliqué, Mirror work, Kalamkari, Madhubani, Chikankari, Aari work, Ikat, etc.</li>
+<li>Each craft has a rich history and legacy of master crafters</li>
+<li>"Design Transformation" project bridges urban market preferences with traditional artisan skills</li>
+<h4>Value 3: Collaborative Design (Bottom-up, not Top-down)</h4>
+<blockquote>"Artisans are not just executing designs — they are actively contributing to them"</blockquote>
+<ul>
+<li>Designers don't dictate — they exchange ideas</li>
+<li>Co-creation process: designers + artisans + marketers develop collections together</li>
+<li>Every piece is slightly different from another — that's the beauty of handmade</li>
+<li>Okhai Design Residency program pairs professional designers with artisans</li>
+<h4>Value 4: Sustainability & Circularity</h4>
+<div class="md-table-wrap"><table><tr><th>Practice</th><th>Detail</th></tr><tr><td>Zero-waste cutting</td><td>Silhouettes designed to maximize fabric, minimize waste</td></tr><tr><td>Natural fabrics</td><td>Cotton, handloom cotton, cotton twill, linen, silk, organic cotton</td></tr><tr><td>Natural dyes</td><td>Azo-free, eco-friendly dyes</td></tr><tr><td>Biodegradable packaging</td><td>Cloth and paper packaging</td></tr><tr><td>Circular fashion</td><td>Resell button on website — customers can resell past purchases</td></tr><tr><td>No landfill waste</td><td>Manufacturing processes generate zero landfill waste</td></tr><tr><td>Upcycling</td><td>Using excess/unused raw materials for new products</td></tr></table></div>
+<h4>Value 5: Authenticity</h4>
+<blockquote>"100% authentic and handcrafted products using ethical processes"</blockquote>
+<ul>
+<li>Every product carries a story — about the artisan who made it, the craft, the inspiration</li>
+<li>"The energy that every maker puts into a piece of clothing is reflected in the product"</li>
+<li>Each piece is unique — "not looking for every piece to be a replica"</li>
+<h4>Value 6: Quality & Comfort</h4>
+<blockquote>"Quality, comfort and artistic impression"</blockquote>
+<ul>
+<li>Garments meant to be "worn well, enjoyed, and loved for a long time"</li>
+<li>"Timeless amalgamation" of traditional craft with contemporary design</li>
+<li>Versatile pieces — work to casual to festive</li>
+<h4>Brand Taglines & Mottos</h4>
+<ul>
+<li>"Meticulously Designed & Handmade in Heirloom Indian Crafts"</li>
+<li>"Look Fabulous while Empowering Artisans"</li>
+<li>"This season choose handmade"</li>
+<li>"Crafted with love"</li>
+<li>"A 100% Artisan Owned Brand"</li>
+<li>"Working women for working women"</li>
+<hr>
+<h3>3. DESIGN AESTHETIC & PRINCIPLES (For Mood Board)</h3>
+<h4>Design Inspirations</h4>
+<ul>
+<li><strong>Nature:</strong> Constellations, gardens, pebbles/stone walks, waves, flowers, sunburst, fruit</li>
+<li><strong>Architecture:</strong> Architectural monuments, havelis, geometric patterns</li>
+<li><strong>Culture:</strong> Rabari tribal motifs, traditional Gujarati patterns, heirloom crafts</li>
+<li><strong>Abstract forms:</strong> Abstract designs, modern interpretations of traditional motifs</li>
+<li><strong>Landscape:</strong> Arid Gujarat desert, coastal Okhamandal, salt flats, rural life</li>
+<li><strong>Daily life:</strong> "Everyday life and personal expression"</li>
+<h4>Key Craft Techniques (For Inspiration Board)</h4>
+<div class="md-table-wrap"><table><tr><th>Craft</th><th>Region</th><th>Description</th></tr><tr><td><strong>Rabari Embroidery</strong></td><td>Gujarat</td><td>Intricate geometric/mirror embroidery by Rabari semi-nomadic tribe — reflects rites, rituals, values</td></tr><tr><td><strong>Appliqué (Applique)</strong></td><td>Gujarat/French origin</td><td>Cutting colored fabric pieces, sewing onto plain background — pebble, floral patterns</td></tr><tr><td><strong>Mirror Work (Abhla)</strong></td><td>Gujarat</td><td>Tiny mirrors (shisha) embedded in embroidery — iconic Okhai signature</td></tr><tr><td><strong>Ajrakh Block Printing</strong></td><td>Kutch (Dhamadka/Ajrakhpur)</td><td>Ancient block printing with natural dyes — indigo, madder red — dates to Indus Valley</td></tr><tr><td><strong>Suf Embroidery</strong></td><td>Gujarat</td><td>Dense, colorful embroidery with chain stitch</td></tr><tr><td><strong>Bead Work</strong></td><td>Various</td><td>Delicate bead embroidery on garments</td></tr><tr><td><strong>Ikat</strong></td><td>Odisha/Gujarat</td><td>Tie-dye weaving technique</td></tr><tr><td><strong>Chikankari</strong></td><td>Lucknow</td><td>Fine white-on-white shadow embroidery</td></tr><tr><td><strong>Kalamkari</strong></td><td>Andhra/Telangana</td><td>Hand-painted or block-printed cotton</td></tr><tr><td><strong>Madhubani</strong></td><td>Bihar</td><td>Intricate folk painting on fabric</td></tr><tr><td><strong>Aari Work</strong></td><td>Kashmir</td><td>Hooked needle embroidery</td></tr><tr><td><strong>Patchwork</strong></td><td>Gujarat</td><td>Piecing together fabric scraps</td></tr><tr><td><strong>Lippan Work</strong></td><td>Gujarat/Rajasthan</td><td>Mud and mirror wall art — surface design inspiration</td></tr></table></div>
+<h4>Fabric Palette</h4>
+<ul>
+<li>Pure cotton (primary)</li>
+<li>Cotton handloom</li>
+<li>Cotton twill</li>
+<li>Silk / Silk blend</li>
+<li>Linen</li>
+<li>Organic cotton</li>
+<li>Hand block printed cotton</li>
+<li>Ikkat fabric</li>
+<h4>Silhouette Characteristics</h4>
+<ul>
+<li><strong>Anti-fit / Relaxed</strong> — not body-hugging, comfortable</li>
+<li><strong>Versatile</strong> — one piece transitions work → casual → festive</li>
+<li><strong>Comfortable yet elegant</strong> — "balancing structure with fluidity"</li>
+<li><strong>Functional</strong> — pockets, adjustable straps, elasticated backs</li>
+<li><strong>Common pieces:</strong> Kurtas, shirt dresses, A-line dresses, wrap tops, co-ord sets, palazzos, jumpsuits, straight pants, flared pants, sarees</li>
+<hr>
+<h3>4. COLOR PALETTE (For Color Board)</h3>
+<h4>Okhai Signature Colors</h4>
+<pre><code>
+EARTH BASE                      ACCENT POPS                      NEUTRALS
+═══════════════                 ═══════════════                  ═══════════════
+Rust / Terracotta  #8B4513     Tangerine / Orange  #FF6B35      Ivory / Cream    #FFFFF0
+Indigo / Navy      #1B4D6B     Crimson / Red       #DC143C      Charcoal         #2F2F2F
+Sage / Olive       #4A6741     Saffron / Gold      #FFD700      Beige / Sand     #F5F5DC
+Ochre / Mustard    #CD853F     Blush Pink          #FF69B4      White            #FFFFFF
+Deep Teal          #008080     Emerald Green       #2E8B57      Black            #000000
+Denim Blue         #1565C0     Magenta / Fuchsia   #C2185B
+                              Peach               #FFDAB9
+                              Lavender            #B39DDB
+</code></pre>
+<h4>Color Mood</h4>
+<ul>
+<li><strong>Overall:</strong> Warm, earthy, vibrant, joyful</li>
+<li><strong>Contrast:</strong> Earthy base tones + bright accent pops (mirrors add sparkle)</li>
+<li><strong>Inspired by:</strong> Gujarat landscape (arid browns, indigo sky) + Rabari tribal dress (bright reds, blacks, mirror shine) + natural dyes (indigo, madder, turmeric)</li>
+<hr>
+<h3>5. TARGET CONSUMER — Persona (For Consumer Board)</h3>
+<h4>Primary Persona: "Priya — The Conscious Professional"</h4>
+<div class="md-table-wrap"><table><tr><th>Aspect</th><th>Detail</th></tr><tr><td><strong>Age</strong></td><td>28–40</td></tr><tr><td><strong>Location</strong></td><td>Urban India (Mumbai, Delhi, Bangalore, Pune, Ahmedabad)</td></tr><tr><td><strong>Occupation</strong></td><td>Working professional — corporate, creative, entrepreneur</td></tr><tr><td><strong>Income</strong></td><td>Middle-to-upper income (₹40K–₹1.5L/month)</td></tr><tr><td><strong>Education</strong></td><td>Graduate / Post-graduate</td></tr><tr><td><strong>Relationship</strong></td><td>Married or single, might have young kids</td></tr></table></div>
+<div class="md-table-wrap"><table><tr><th><strong>Values</strong></th><th>Conscious consumption, sustainability, ethical fashion, quality over quantity, Indian heritage</th></tr><tr><td><strong>Lifestyle</strong></td><td>Busy — needs versatile wardrobe; works in office / hybrid; social life on weekends; travels occasionally</td></tr><tr><td><strong>Fashion style</strong></td><td>Ethnic-contemporary fusion. Loves handcrafted, unique pieces. Avoids fast fashion. Reads labels.</td></tr><tr><td><strong>Shopping behavior</strong></td><td>Online-first. Follows sustainable/artisan brands on Instagram. Reads product stories. Willing to pay premium for quality + meaning.</td></tr><tr><td><strong>Pain points</strong></td><td>Hard to find well-made ethnic wear for daily office use; fast fashion feels soulless; wants to support local artisans but doesn't know how</td></tr><tr><td><strong>Okhai products</strong></td><td>Kurta sets for office, shirt dresses for weekends, Ajrakh sarees for festive, home décor items</td></tr></table></div>
+<h4>Secondary Persona: "The Global Indian / NRI"</h4>
+<ul>
+<li>Lives abroad, wants to stay connected to Indian roots</li>
+<li>Values authentic handcrafted products</li>
+<li>Okhai's online global shipping is a draw</li>
+<h4>Consumer Insight (for board quote)</h4>
+<blockquote>"I want to look good AND feel good about what I wear."</blockquote>
+<blockquote>"Every purchase is a vote for the world I want to live in."</blockquote>
+<blockquote>"When I buy an Okhai kurta, I'm creating another working woman in rural India."</blockquote>
+<hr>
+<h3>6. COLLECTION HIGHLIGHTS (Real Okhai Collections)</h3>
+<h4>Notable Collections</h4>
+<div class="md-table-wrap"><table><tr><th>Collection</th><th>Craft</th><th>Inspiration</th></tr><tr><td><strong>Constellation</strong></td><td>Mirror work</td><td>Night sky — mirrors as stars</td></tr><tr><td><strong>Ajrakh Contemporary</strong> (2026)</td><td>Ajrakh block printing</td><td>Traditional Ajrakh on modern silhouettes, including twill denim</td></tr><tr><td><strong>Appliqué Pebble</strong></td><td>Reverse appliqué</td><td>"Stone Walk" — pebbles scattered on fabric</td></tr><tr><td><strong>Waves</strong></td><td>Hand block print + mirror</td><td>Sea/ocean inspiration, indigo hues</td></tr><tr><td><strong>Aubade — A Dawn Serenade</strong></td><td>Mixed crafts</td><td>Dawn-inspired romantic collection</td></tr><tr><td><strong>Anantaya Decor</strong></td><td>Home crafts</td><td>Crafts for everyday life</td></tr><tr><td><strong>Antarang</strong></td><td>Embroidery</td><td>Inner self / emotions</td></tr></table></div>
+<h4>Product Categories</h4>
+<ul>
+<li>Women's apparel (kurtas, dresses, tops, pants, sarees, co-ord sets)</li>
+<li>Men's apparel</li>
+<li>Childrenswear (organic cotton)</li>
+<li>Home linen & décor (cushions, runners, wall art)</li>
+<li>Accessories (jewellery, bags, scarves)</li>
+<li>Gifts & lifestyle</li>
+<hr>
+<h3>7. COMPETITOR LANDSCAPE</h3>
+<p>Okhai positions itself uniquely:</p>
+<div class="md-table-wrap"><table><tr><th>Brand</th><th>Okhai's Difference</th></tr><tr><td><strong>Jaypore</strong></td><td>Okhai is more impact-driven, artisan-owned</td></tr><tr><td><strong>Rangsutra</strong></td><td>Similar artisan model but Okhai is larger scale</td></tr><tr><td><strong>Ed-a-Mamma</strong></td><td>Okhai more rooted in heritage, less trendy</td></tr><tr><td><strong>Fabindia</strong></td><td>Okhai is 100% handcrafted, more authentic craft focus</td></tr><tr><td><strong>Taneira (Tata)</strong></td><td>Both Tata — Okhai is more casual, less formal ethnic</td></tr></table></div>
+<p><strong>Okhai's Unique Positioning:</strong></p>
+<ul>
+<li>More impact-driven than most sustainable brands</li>
+<li>More rooted in heritage than contemporary labels</li>
+<li>More scalable than niche artisanal ventures</li>
+<li>Artisan-led, not designer-led</li>
+<hr>
+<h3>8. KEY INTERVIEW QUOTES (For Philosophy Board)</h3>
+<blockquote><em>"The idea of someone making things in a village and then taking them to the city to sell was not sustainable. There was a big market gap and the artisans were devoid of market knowledge and technology."</em> — Manorath Dhillon, CEO</blockquote>
+<blockquote><em>"The designers don't dictate the design but exchange ideas and inputs. The reason we can do more collections is because the artisans are extremely creative and the process is collaborative."</em> — Manorath Dhillon</blockquote>
+<blockquote><em>"I used mirror work and made a constellation out of it and we launched the constellation collection. Even though artisans knew what a constellation was, they never thought of using them in embroidery. That's how we collaborate."</em> — Neha Chauhan, Designer at Okhai</blockquote>
+<blockquote><em>"Our primary commitment is income generation for women. The secondary goal is to be as sustainable and circular as possible."</em> — Manorath Dhillon</blockquote>
+<blockquote><em>"We are trying to figure out what products rural artisans can sell that can generate significant sales. This also includes deciding their price, colour, design, etc."</em> — Kirti Poonia, former Head of Okhai</blockquote>
+<hr>
+<h3>9. SOURCES</h3>
+<ul>
+<li>okhai.org (About Us, The Okhai Story, What We Do)</li>
+<li>Tata.com — "A Brand With A Soul"</li>
+<li>30Stades.com — Okhai success story feature</li>
+<li>YourStory.com — NGO-turned-e-commerce story</li>
+<li>Fibre2Fashion — Manorath Dhillon interview</li>
+<li>Poise InStyle — 2026 brand feature</li>
+<li>India CSR — Okhai success story</li>
+<li>Tata Sustainability Group — Cluster Development page</li>
+<li>Machine Maker — Ajrakh Collection launch (May 2026)</li>
+<li>Behance — OKHAI Brand research project by Damini Priyam</li>
+<li>Instagram — @okhai_org</li>
+      </div>
+    </details>
+
+    <details class="research-doc">
+      <summary>02 — Visual Board Briefs (Step-by-Step Guide)</summary>
+      <div class="body">
+<h2>Okhai — Visual Board Briefs</h2>
+<h4>Step-by-step guide to create all 5 boards + Collection</h4>
+<p><strong>Tool:</strong> Canva (recommended), Photoshop, Illustrator, or physical chart paper + cutouts</p>
+<p><strong>Format:</strong> A3 (42cm × 29.7cm) or A2 (59.4cm × 42cm) per board</p>
+<p><strong>Style:</strong> Collage — layered, textured, mixed media. DO NOT make it clean/minimal. NIFT expects rich, layered, storytelling boards.</p>
+<hr>
+<h3>BOARD 1: BRAND PHILOSOPHY BOARD</h3>
+<h4>Purpose</h4>
+<p>Communicate Okhai's <strong>soul, mission, values, and impact</strong> at a glance.</p>
+<h4>Layout (Suggested: Central focus + 4 quadrants)</h4>
+<pre><code>
+┌──────────────────────────────────────────────┐
+│          [LOGO + BRAND NAME]                  │
+│  "Look Fabulous while Empowering Artisans"    │
+├──────────┬───────────────────┬────────────────┤
+│          │                   │                │
+│  WOMEN   │   CRAFT           │  SUSTAINABILITY│
+│  EMPOWER-│   PRESERVATION    │  &amp; CIRCULARITY │
+│  MENT    │                   │                │
+│          │                   │                │
+├──────────┴───────────────────┴────────────────┤
+│            COLLABORATIVE DESIGN               │
+│       (Artisans + Designers co-create)        │
+│                                               │
+│   "Every purchase helps make fashion ethical" │
+└──────────────────────────────────────────────┘
+</code></pre>
+<h4>Images to Search For</h4>
+<ol>
+<li><strong>Ramiben / founder</strong> — Search: "Ramiben Okhai", "Okhai founder artisan", "Arambhada Gujarat woman artisan"</li>
+<li><strong>Women artisans working</strong> — Search: "Okhai women artisans embroidery", "Rabari women embroidery Gujarat", "rural women self help group India stitching"</li>
+<li><strong>Hands doing craft</strong> — Search: "hands embroidering mirror work", "Indian artisan hands close up embroidery", "hand stitching applique"</li>
+<li><strong>Okhai products</strong> — Search: "Okhai dress kurta", "Okhai mirror work dress", "Okhai sustainable fashion" (screenshots from okhai.org)</li>
+<li><strong>Community/group photo</strong> — Search: "Okhai artisans group", "TCSRD rural women group photo"</li>
+</ol>
+<h4>Text to Include (cutout style — handwritten or typography overlay)</h4>
+<ul>
+<li>"Okhai — From Okhamandal with Love"</li>
+<li>"100% Handcrafted | 100% Authentic"</li>
+<li>"Women Empowerment"</li>
+<li>"Craft Preservation"</li>
+<li>"Circular Fashion"</li>
+<li>"Working Women for Working Women"</li>
+<li>"This season choose handmade"</li>
+<li>"Every purchase creates a working woman in rural India"</li>
+</ul>
+<h4>Color Palette for THIS Board</h4>
+<ul>
+<li>Background: Warm cream (#F5E6D3) or earthy beige</li>
+<li>Accents: Terracotta (#8B4513), Gold, Deep Indigo</li>
+<li>Text: Charcoal / Black</li>
+<h4>Textures to Include</h4>
+<ul>
+<li>Cotton fabric texture, embroidery thread texture, jute/raw edges</li>
+<li>Mirror shine (cut small circles of shiny paper)</li>
+<h4>Font Suggestions</h4>
+<ul>
+<li>Headers: Serif font (Playfair Display, Garamond) — traditional, elegant</li>
+<li>Body: Clean sans-serif (Lato, Montserrat)</li>
+<li>Handwritten quotes: Use a script font or actual handwriting</li>
+<hr>
+<h3>BOARD 2: CONSUMER BOARD (Target Persona)</h3>
+<h4>Purpose</h4>
+<p>Show WHO buys Okhai — demographic, lifestyle, values, relationship with brand.</p>
+<h4>Layout: Split into TWO personas or ONE detailed persona</h4>
+<pre><code>
+┌──────────────────────────────────────────────────┐
+│          OUR CONSUMER: PRIYA, 32                 │
+│         "Conscious Professional"                 │
+├──────────────┬───────────────────────────────────┤
+│              │                                   │
+│  HER WORLD   │  HER WARDROBE                     │
+│  [lifestyle  │  [Okhai product images]           │
+│   collage]   │                                   │
+│              │  "I want to look good AND          │
+│              │   feel good about what I wear"    │
+├──────────────┴───────────────────────────────────┤
+│  DEMOGRAPHICS   |   VALUES   |   SHOPPING        │
+│  Age: 30-40     |  Ethics     |  Online-first    │
+│  City: Mumbai   |  Quality    |  Instagram       │
+│  Income: ₹50K+  |  Heritage   |  Reads stories   │
+└──────────────────────────────────────────────────┘
+</code></pre>
+<h4>Images to Search For</h4>
+<ol>
+<li><strong>Urban Indian working woman</strong> — Search: "Indian working woman office", "Indian woman professional laptop", "modern Indian woman coffee shop"</li>
+<li><strong>Her lifestyle</strong> — Search: "woman shopping ethnic wear India", "conscious consumer wardrobe", "sustainable fashion lifestyle India"</li>
+<li><strong>Okhai customer wearing Okhai</strong> — Search: "Okhai outfit real woman", "Okhai dress review", "women wearing Okhai kurta"</li>
+<li><strong>Her home</strong> — Search: "Indian modern home interior plants", "sustainable living room India"</li>
+<li><strong>Shopping on phone</strong> — Search: "woman shopping online ethnic wear phone", "Indian woman phone shopping"</li>
+<h4>Details to Show Visually (as info cards or tags)</h4>
+<ul>
+<li>Age: 30 / City: Mumbai / Occupation: Marketing Manager</li>
+<li>Income bracket icon</li>
+<li>Values tags: Sustainability, Quality, Heritage, Empowerment</li>
+<li>Shopping habits: Online, Instagram, Reads product stories</li>
+<li>Favorite Okhai products: Kurta sets, shirt dresses, Ajrakh sarees</li>
+<h4>Quote for Board (prominent)</h4>
+<blockquote><em>"When I buy an Okhai kurta, I'm creating another working woman in rural India."</em></blockquote>
+<h4>Secondary Persona (smaller section)</h4>
+<p><strong>"Ananya — The Global Indian"</strong></p>
+<ul>
+<li>Lives in US/UK/Canada</li>
+<li>Wants Indian roots + modern style</li>
+<li>Values authenticity, willing to pay for shipping</li>
+<li>Buys sarees, kurtas, home décor</li>
+<h4>Color Palette for THIS Board</h4>
+<ul>
+<li>Clean but warm — Soft off-white background, teal + blush accents</li>
+<li>Lifestyle vibe: Warm tones, inviting</li>
+<hr>
+<h3>BOARD 3: INSPIRATION BOARD</h3>
+<h4>Purpose</h4>
+<p>Show ALL the visual references that feed into Okhai's design language. This is the RAW RESEARCH BOARD.</p>
+<h4>Layout: Grid / Collage — dense, overflowing</h4>
+<pre><code>
+┌──────────────┬──────────────┬──────────────┬──────────────┐
+│   LANDSCAPE  │   CRAFTS     │   CULTURE    │   NATURE     │
+│  (Gujarat    │  (close-ups) │  (Rabari     │  (motifs)    │
+│   desert/    │              │   tribe)     │              │
+│   coast)     │              │              │              │
+├──────────────┼──────────────┼──────────────┼──────────────┤
+│  Mirrors     │  Block print │  Appliqué    │  Textures    │
+│  (shisha)    │  (Ajrakh)    │  work        │  (cotton,    │
+│              │              │              │   thread)    │
+├──────────────┴──────────────┴──────────────┴──────────────┤
+│         ARCHITECTURE (Stepwells, Havelis, Kutch)         │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h4>Images to Search For — By Category</h4>
+<h5>Landscape (Gujarat / Kutch)</h5>
+<ul>
+<li>"Rann of Kutch white desert"</li>
+<li>"Okhamandal Gujarat coast"</li>
+<li>"Kutch desert landscape India"</li>
+<li>"Arid Gujarat village"</li>
+<li>"Mandvi beach Gujarat"</li>
+<li>"Salt flats Gujarat sunset"</li>
+<h5>Craft Close-ups</h5>
+<ul>
+<li>"Okhai mirror work embroidery close up"</li>
+<li>"Rabari embroidery detailed shot"</li>
+<li>"Ajrakh block printing fabric close up"</li>
+<li>"Indian appliqué work detail"</li>
+<li>"Shisha mirror embroidery macro"</li>
+<li>"Bead embroidery Indian craft"</li>
+<li>"Kutch embroidery stitches close up"</li>
+<li>"Indigo dye fabric texture"</li>
+<h5>Culture / People</h5>
+<ul>
+<li>"Rabari tribe Gujarat portrait"</li>
+<li>"Rabari women traditional dress embroidery"</li>
+<li>"Indian rural women artisans working"</li>
+<li>"Self help group women India sewing"</li>
+<li>"Gujarati rural life village"</li>
+<h5>Nature / Motifs</h5>
+<ul>
+<li>"Constellation stars night sky" (their constellation collection)</li>
+<li>"Pebbles stones texture" (their pebble appliqué dress)</li>
+<li>"Waves ocean pattern" (their Waves collection)</li>
+<li>"Indian floral motifs traditional"</li>
+<li>"Desert flowers blooming"</li>
+<li>"Sunburst pattern"</li>
+<h5>Architecture</h5>
+<ul>
+<li>"Kutch bhunga house round hut"</li>
+<li>"Gujarati stepwell architecture"</li>
+<li>"Adalaj stepwell patterns"</li>
+<li>"Indian haveli carving detail"</li>
+<li>"Geometric pattern Indian architecture"</li>
+<h4>Presentation Tips</h4>
+<ul>
+<li>NO white space — fill the board edge to edge</li>
+<li>Some images can overlap</li>
+<li>Add handwritten notes / arrows connecting things</li>
+<li>Label categories with small tags</li>
+<li>Add actual thread, fabric swatches if physical</li>
+<hr>
+<h3>BOARD 4: COLOR BOARD</h3>
+<h4>Purpose</h4>
+<p>Show Okhai's signature color story — earth meets vibrancy.</p>
+<h4>Layout: Wheel or Gradient Flow</h4>
+<pre><code>
+Top section: Color swatches arranged in gradient
+    Sand → Terracotta → Rust → Crimson → Saffron → Gold → Blush → Indigo → Navy → Teal → Sage → Olive → Earth
+    (with fabric swatches or paper swatches below each)
+
+Middle section: Color palette breakdown
+    EARTH BASE  |  ACCENT POPS  |  NEUTRALS  |  MIRROR SHINE (Silver/Gold)
+
+Bottom section: Color inspiration sources
+    [Gujarat landscape]  [Natural dyes]  [Rabari dress]  [Okhai products]
+</code></pre>
+<h4>Exact Colors (with hex codes)</h4>
+<div class="md-table-wrap"><table><tr><th>Color Name</th><th>Hex</th><th>RGB</th><th>Use in Okhai</th></tr><tr><td>Sand / Beige</td><td>#F5E6D3</td><td>245,230,211</td><td>Base fabric color</td></tr><tr><td>Rust</td><td>#8B4513</td><td>139,69,19</td><td>Earth base</td></tr><tr><td>Terracotta</td><td>#CC5533</td><td>204,85,51</td><td>Earth base</td></tr><tr><td>Indigo</td><td>#1B4D6B</td><td>27,77,107</td><td>Ajrakh, block print</td></tr><tr><td>Navy</td><td>#0A192F</td><td>10,25,47</td><td>Garment base</td></tr><tr><td>Sage</td><td>#8FBC8F</td><td>143,188,143</td><td>Earth accent</td></tr><tr><td>Olive</td><td>#556B2F</td><td>85,107,47</td><td>Earth accent</td></tr><tr><td>Tangerine</td><td>#FF6B35</td><td>255,107,53</td><td>Accent pop</td></tr><tr><td>Crimson</td><td>#DC143C</td><td>220,20,60</td><td>Rabari dress</td></tr><tr><td>Saffron</td><td>#FF9933</td><td>255,153,51</td><td>Accent pop</td></tr><tr><td>Gold / Ochre</td><td>#CD853F</td><td>205,133,63</td><td>Accent pop</td></tr><tr><td>Blush Pink</td><td>#FFB6C1</td><td>255,182,193</td><td>Feminine accent</td></tr><tr><td>Emerald</td><td>#2E8B57</td><td>46,139,87</td><td>Accent pop</td></tr><tr><td>Teal</td><td>#008080</td><td>0,128,128</td><td>Accent</td></tr><tr><td>Cream</td><td>#FFFFF0</td><td>255,255,240</td><td>Neutral</td></tr><tr><td>Charcoal</td><td>#36454F</td><td>54,69,79</td><td>Neutral</td></tr><tr><td>Black</td><td>#000000</td><td>0,0,0</td><td>Garment base</td></tr><tr><td>White</td><td>#FFFFFF</td><td>255,255,255</td><td>Neutral</td></tr></table></div>
+<h4>How to Present Each Color</h4>
+<ol>
+<li>Paint swatch / paper chip</li>
+<li>Hex code label</li>
+<li>Small image showing that color in an Okhai product</li>
+<li>Fabric swatch if possible (cotton for earthy, silk for vibrant)</li>
+<h4>Inspiration Images for Color Context</h4>
+<ul>
+<li>Natural dye ingredients: indigo leaves, turmeric root, madder root, pomegranate rind</li>
+<li>Gujarat landscape at sunset (orange/purple)</li>
+<li>Rabari woman in black with red embroidery + mirror shine</li>
+<li>Ajrakh fabric — deep indigo + madder red</li>
+<h4>Mirror Shine Element</h4>
+<p>Add small silver/gold circles or actual mirror pieces to represent Okhai's signature mirror work — this is their iconic design element.</p>
+<hr>
+<h3>BOARD 5: MOOD BOARD</h3>
+<h4>Purpose</h4>
+<p>This is the <strong>overarching aesthetic board</strong> — the FEEL of the brand. It combines elements from all previous boards into one emotional visual story.</p>
+<h4>Key Mood Keywords (display prominently)</h4>
+<p><strong>ROOTED · HANDCRAFTED · SOULFUL · WARM · EMPOWERED · TIMELESS · CONSCIOUS · VIBRANT</strong></p>
+<h4>Layout: Central "soul" image surrounded by supporting elements</h4>
+<pre><code>
+┌──────────────────────────────────────────────────┐
+│          MOOD: ROOTED ELEGANCE                   │
+│     "Old-world charm meets modern silhouette"    │
+├──────────────────────────────────────────────────┤
+│                                                  │
+│     [Large central image — artisan hands         │
+│      embroidering mirror work on fabric]         │
+│                                                  │
+├────────┬────────┬────────┬────────┬──────────────┤
+│Texture │Color   │Silhou- │Craft   │Lifestyle     │
+│Collage │Palette │ette    │Detail  │Shot          │
+│        │Swatch  │Sketch  │Closeup │              │
+├────────┴────────┴────────┴────────┴──────────────┤
+│     "Thoughtful, inclusive, impactful fashion"   │
+└──────────────────────────────────────────────────┘
+</code></pre>
+<h4>Images to Search For</h4>
+<div class="md-table-wrap"><table><tr><th>Category</th><th>Search Terms</th></tr><tr><td><strong>Central hero</strong></td><td>"hand embroidering mirror work India", "artisan hands stitching"</td></tr><tr><td><strong>Texture</strong></td><td>"cotton fabric texture raw", "handloom texture close up", "jute fiber texture", "thread spools colorful", "raw silk texture"</td></tr><tr><td><strong>Silhouette</strong></td><td>"anti fit kurta modern", "Indian shirt dress contemporary", "Okhai dress lookbook", "flowy cotton dress ethnic"</td></tr><tr><td><strong>Craft</strong></td><td>"mirror embroidery detail close", "applique work Indian fabric", "block printing hand process", "Ajrakh fabric pattern"</td></tr><tr><td><strong>Lifestyle</strong></td><td>"Indian woman ethnic wear modern office", "sustainable fashion shoot India", "conscious lifestyle warm aesthetic"</td></tr><tr><td><strong>Vibe</strong></td><td>"warm earth tones fashion", "Indian heritage modern aesthetic", "rustic elegant fashion"</td></tr></table></div>
+<h4>Texture Overlays (very important for mood board!)</h4>
+<ul>
+<li>Raw cotton weave (scan/photograph actual fabric)</li>
+<li>Hand embroidery thread texture</li>
+<li>Cracked earth / dried mud texture (Gujarat landscape)</li>
+<li>Mirror shine / light reflection</li>
+<li>Wood grain, terracotta pot texture</li>
+<li>Handmade paper texture</li>
+<h4>Mood Words Visual (as typography art)</h4>
+<p>Layer these words over/throughout the collage:</p>
+<p><code>ROOTED  |  HANDMADE  |  WARM  |  SOUL  |  EMPOWER  |  TIMELESS  |  CONSCIOUS  |  VIBRANT  |  HEIRLOOM</code></p>
+<h4>Color Overlay</h4>
+<p>The entire board should have a <strong>warm, golden-earth tone filter</strong> — like sunset light in Gujarat.</p>
+<hr>
+<h3>GENERAL TIPS FOR ALL BOARDS (NIFT Standards)</h3>
+<h4>Layout & Composition</h4>
+<ul>
+<li><strong>NO white space</strong> — fill the board edge to edge</li>
+<li>Overlap images, layer textures, use cutouts at angles</li>
+<li>Use 3D elements if physical: actual fabric swatches, thread, mirrors, buttons, beads</li>
+<li>Every board should have a clear <strong>visual hierarchy</strong> — one element draws the eye first</li>
+<h4>Typography</h4>
+<ul>
+<li>Don't just print text — make it visual</li>
+<li>Use cut-out magazine lettering for headings</li>
+<li>Layer text over images with contrasting color</li>
+<li>Handwrite some quotes for organic feel</li>
+<h4>Connecting the Boards</h4>
+<p>All 5 boards should feel like a <strong>family</strong> — consistent color thread running through:</p>
+<ul>
+<li>Philosophy Board: Warm terracotta + cream</li>
+<li>Consumer Board: Teal + warm tones</li>
+<li>Inspiration Board: Full spectrum, raw</li>
+<li>Color Board: Organized spectrum</li>
+<li>Mood Board: Earthy gold filter</li>
+<h4>Materials (if physical boards)</h4>
+<ul>
+<li>Chart paper / mount board (A3 or A2)</li>
+<li>Fabric scraps (cotton, handloom, silk)</li>
+<li>Embroidery thread snippets</li>
+<li>Small mirrors / shiny paper circles</li>
+<li>Beads (small)</li>
+<li>Natural materials: dried leaves, sand, jute</li>
+<li>Glue, scissors, X-Acto knife</li>
+<li>Magazine cutouts</li>
+<li>Printed images (matte finish)</li>
+<h4>If Digital (Canva/PS)</h4>
+<ul>
+<li>Use "collage" style layout, not grid</li>
+<li>Add grain / film texture overlay</li>
+<li>Use warm filters</li>
+<li>Overlap elements, vary opacity</li>
+<li>Add handwritten font overlays</li>
+<hr>
+<h3>QUICK REFERENCE: Image Search Master List</h3>
+<h4>Google / Pinterest Search Terms (save to a board)</h4>
+<div class="md-table-wrap"><table><tr><th>Board</th><th>Search Terms</th></tr><tr><td><strong>Philosophy</strong></td><td>Ramiben Okhai, Okhai women artisans, Indian rural women embroidery SHG, hands stitching mirror work, Okhai products</td></tr><tr><td><strong>Consumer</strong></td><td>Indian working woman office, sustainable fashion consumer India, woman shopping ethnic online, Okhai outfit on woman</td></tr><tr><td><strong>Inspiration</strong></td><td>Kutch desert, Rann of Utsav, Rabari tribe embroidery, Ajrakh block print close up, Gujarati applique, Indian mirror work macro, stepwell architecture Gujarat, constellation night sky, desert flowers</td></tr><tr><td><strong>Color</strong></td><td>Natural dyes indigo turmeric madder, Indian earth tones palette, Rabari traditional dress colors, Gujarat sunset colors</td></tr><tr><td><strong>Mood</strong></td><td>Hand embroidering close up, Indian ethnic modern fashion editorial, sustainable lifestyle warm aesthetic, raw cotton texture, artisan hands creating</td></tr></table></div>
+<h4>Pinterest Boards to Follow</h4>
+<ul>
+<li>"Okhai brand aesthetic"</li>
+<li>"Indian handcrafted fashion"</li>
+<li>"Gujarat handicrafts embroidery"</li>
+<li>"Rabari embroidery inspiration"</li>
+<li>"Sustainable Indian fashion"</li>
+<li>"NIFT mood board inspiration"</li>
+      </div>
+    </details>
+
+    <details class="research-doc">
+      <summary>03 — Collection Concept: "Thar — Where the Desert Blooms"</summary>
+      <div class="body">
+<h2>Collection Concept: "थार — Thar: Where the Desert Blooms"</h2>
+<h4>An Okhai-Inspired Collection by [Student Name]</h4>
+<hr>
+<h3>1. COLLECTION OVERVIEW</h3>
+<h4>Collection Name</h4>
+<p><strong>"Thar: Where the Desert Blooms"</strong></p>
+<p>(Subtitles: "Rann ki Roshni" / "Light of the Desert" / "Okhamandal Blooms")</p>
+<h4>The Big Idea</h4>
+<p>The arid landscape of Okhamandal — barren, harsh, beautiful — bursts into color through the spirit of its people and the vibrancy of their crafts. Like desert flowers that bloom after rain, the Rabari women's embroidery turns the beige sands into a garden of mirrors, threads, and stories.</p>
+<h4>Inspiration</h4>
+<blockquote><em>"The desert doesn't bloom with flowers — it blooms with the stitches of its women. Every mirror is a star reflected in the sand."</em></blockquote>
+<h4>Connection to Okhai's Brand Philosophy</h4>
+<ul>
+<li>✓ <strong>Women Empowerment</strong> — Collection celebrates the artisan as creator</li>
+<li>✓ <strong>Craft Preservation</strong> — Uses Rabari embroidery, appliqué, mirror work</li>
+<li>✓ <strong>Sustainability</strong> — Zero-waste cutting, natural fabrics, natural dyes</li>
+<li>✓ <strong>Authenticity</strong> — Each piece intentionally unique</li>
+<li>✓ <strong>Comfort</strong> — Anti-fit, breathable, versatile silhouettes</li>
+</ul>
+<hr>
+<h3>2. COLOR STORY</h3>
+<pre><code>
+DESERT BASE         BLOOM ACCENTS        MIRROR SHINE
+══════════════      ══════════════       ═══════════════
+Sand #D2B48C        Desert Rose #E8A0BF   Silver mirrors
+Dune #C2B280        Cactus Bloom #FF6B35  Gold mirrors
+Terracotta #CC5533  Indigo Night #1B4D6B  Mother of Pearl
+Rust #8B4513        Sage Leaf #8FBC8F
+Clay #A0522D        Crimson #DC143C
+Khaki #C3B091       Saffron #FF9933
+                    Blush #FFB6C1
+</code></pre>
+<h4>Color Progression Across the Collection (6 Looks)</h4>
+<pre><code>
+Look 1 → Look 2 → Look 3 → Look 4 → Look 5 → Look 6
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Sand    Dune     Rust     Indigo   Crimson  Full bloom
+Beige   Terracotta         Night    Rose     (all colors)
+                                          
+        [Gradually building from earth tone to vibrant bloom]
+</code></pre>
+<hr>
+<h3>3. CRAFT TECHNIQUES USED</h3>
+<div class="md-table-wrap"><table><tr><th>Craft</th><th>Application in Collection</th><th>Location on Garment</th></tr><tr><td><strong>Rabari Running Stitch</strong></td><td>Geometric border patterns</td><td>Neckline, hem, sleeve cuffs</td></tr><tr><td><strong>Mirror Work (Abhla)</strong></td><td>Constellation clusters, scattered stars</td><td>Yoke, pockets, scattered on dress</td></tr><tr><td><strong>Reverse Appliqué</strong></td><td>Pebble/stone shapes</td><td>Front panel of shirt dress</td></tr><tr><td><strong>Patchwork</strong></td><td>Abstract landscape patches</td><td>Jacket back, skirt panels</td></tr><tr><td><strong>Bead Embroidery</strong></td><td>Delicate flower buds</td><td>Collar, cuff edges</td></tr><tr><td><strong>Hand Block Print</strong></td><td>Geometric desert patterns</td><td>Lining, contrast panels</td></tr><tr><td><strong>Suf Embroidery</strong></td><td>Dense floral clusters</td><td>Statement pieces</td></tr></table></div>
+<hr>
+<h3>4. FABRIC & MATERIAL</h3>
+<div class="md-table-wrap"><table><tr><th>Fabric</th><th>Use</th><th>Why</th></tr><tr><td>Pure Cotton Handloom</td><td>Main fabric for all looks</td><td>Breathable, sustainable, Okhai signature</td></tr><tr><td>Cotton Twill</td><td>Jacket, structured pieces</td><td>Durable, holds shape</td></tr><tr><td>Khadi (Handspun)</td><td>Statement pieces</td><td>Textured, authentic Indian</td></tr><tr><td>Linen</td><td>Lightweight layering</td><td>Natural, breathable</td></tr><tr><td>Organic Cotton</td><td>Kids/accessories</td><td>Sustainability commitment</td></tr><tr><td><strong>Trims</strong></td><td>Wooden buttons, cotton cords, mirror discs, glass beads, thread (cotton/silk)</td></tr></table></div>
+<h4>Sustainability Notes</h4>
+<ul>
+<li>Zero-waste cutting: pattern layout optimized to minimize fabric waste</li>
+<li>Natural dye palette: indigo, madder root, turmeric, pomegranate</li>
+<li>Scrap fabric → accessories (hair scrunchies, pouch bags)</li>
+<li>Biodegradable packaging concept</li>
+<hr>
+<h3>5. THE 6 LOOKS — Detailed Description</h3>
+<h4>LOOK 1: "Dawn Walk" — The Desert Shirtdress</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Dawn Walk' Pure Cotton Applique Shirt Dress  │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: Relaxed shirt dress, midi length          │
+│ Fabric: Cream cotton handloom                         │
+│ Craft: Reverse appliqué — small pebble shapes         │
+│  scattered densely at top, thinning toward hem        │
+│ Details: Wooden buttons, concealed placket,           │
+│  breast pocket, rolled-up sleeve tab, side slits      │
+│ Neckline: Classic shirt collar                        │
+│ Sleeve: Full sleeve with button cuff                  │
+│ Color: Sand beige base + rust appliqué                │
+│ Styling: Wear with leather sandals, raffia tote       │
+├──────────────────────────────────────────────────────┤
+│ "Like walking through the desert at dawn —           │
+│  each pebble a story beneath your feet"              │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<h4>LOOK 2: "Dune" — Anti-fit Kurta + Wide-leg Pant Set</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Dune' Hand-Embroidered Cotton Co-ord Set     │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: Anti-fit A-line kurta + wide-leg pants    │
+│ Fabric: Dune/terracotta cotton handloom               │
+│ Craft: Rabari running stitch borders at hem + cuffs   │
+│  Scattered mirror work constellation on kurta yoke    │
+│ Details: Kurta has side pockets, round neck with      │
+│  tassel tie, pants have elastic back + drawstring     │
+│ Neckline: Round neck with V-slit and tassel           │
+│ Sleeve: Three-quarter sleeve with embroidered cuff    │
+│ Colors: Terracotta body + gold/silver mirrors +       │
+│  indigo border stitch                                 │
+│ Styling: Kolhapuri chappals, silver jhumkas           │
+├──────────────────────────────────────────────────────┤
+│ "The dunes hold constellations in their folds"       │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<h4>LOOK 3: "Cactus Bloom" — Wrap Top + Flared Pants</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Cactus Bloom' Wrap Top &amp; Flared Pant Set     │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: Wrap top (wrap style, tie at waist) +     │
+│  high-waist flared pants                              │
+│ Fabric: Sage green cotton twill                       │
+│ Craft: Dense Suf embroidery — floral clusters on      │
+│  one shoulder and trailing down sleeve                │
+│  Beadwork flower buds scattered on embroidery         │
+│ Details: Top has adjustable tie closure, pants        │
+│  have wide flare, pockets, elastic back waist         │
+│ Neckline: V-neck (wrap cross)                         │
+│ Sleeve: One sleeveless, one full sleeve with          │
+│  embroidered floral trail                             │
+│ Colors: Sage green body + blush/crimson embroidery    │
+│  + gold beads                                         │
+│ Styling: Block heels, statement earrings (single)     │
+├──────────────────────────────────────────────────────┤
+│ "Like a cactus flower — unexpected, resilient,       │
+│  breathtaking in the barren landscape"               │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<h4>LOOK 4: "Indigo Night" — Ajrakh Jumpsuit</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Indigo Night' Ajrakh Pure Cotton Jumpsuit    │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: Relaxed jumpsuit with cinched waist       │
+│ Fabric: Indigo-dyed cotton handloom with Ajrakh       │
+│  block print                                          │
+│ Craft: Ajrakh block print (geometric + floral motifs) │
+│  Mirror work accents at pockets                       │
+│  Running stitch border along leg hem                  │
+│ Details: Self-fabric belt with wooden bead tassel,    │
+│  chest pockets, wide leg, back zip                    │
+│ Neckline: Deep round neck with keyhole + button       │
+│ Sleeve: Sleeveless with armhole binding detail        │
+│ Colors: Deep indigo + white block print + silver      │
+│  mirrors                                              │
+│ Styling: White sneakers or strappy sandals,           │
+│  crossbody sling bag                                  │
+├──────────────────────────────────────────────────────┤
+│ "The night sky printed on cotton — stars captured    │
+│  in mirrors and indigo"                              │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<h4>LOOK 5: "Rabari Queen" — Embroidered Layered Jacket + Skirt</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Rabari Queen' Embroidered Jacket &amp; Skirt     │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: Open-front short jacket + A-line midi     │
+│  skirt                                                │
+│ Fabric: Black cotton handloom (base) with colored     │
+│  craft overlay                                        │
+│ Craft (Jacket): Heavy Rabari embroidery — dense       │
+│  geometric patterns in crimson, gold, green —         │
+│  extensive mirror work covering yoke and sleeves      │
+│  Patchwork panels in contrasting earth tones          │
+│ Craft (Skirt): Appliqué border at hem — geometric     │
+│  desert-inspired shapes                               │
+│ Details: Jacket has open front, 3/4 bell sleeves      │
+│  Skirt has elastic waist, side pockets                │
+│ Neckline: Open (jacket reveals inner layer)           │
+│ Colors: Black base + crimson/gold/sage embroidery     │
+│  + silver/gold mirrors                                │
+│ Styling: Gold jhumkas, embroidered mojaris,           │
+│  messy bun                                            │
+├──────────────────────────────────────────────────────┤
+│ "Inspired by the Rabari woman — her strength,        │
+│  her color, her story stitched into every thread"    │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<h4>LOOK 6: "Full Bloom" — Festive Celebratory Dress</h4>
+<pre><code>
+┌──────────────────────────────────────────────────────┐
+│  Okhai 'Full Bloom' Hand-Embroidered Maxi Dress      │
+├──────────────────────────────────────────────────────┤
+│ Silhouette: A-line maxi dress with tiered skirt       │
+│ Fabric: Natural cream/ivory cotton handloom           │
+│ Craft: ALL techniques combined —                      │
+│  • Yoke: Dense Suf + Rabari embroidery (floral +     │
+│    geometric) with extensive mirror work              │
+│  • Tier 1: Appliqué floral motifs                     │
+│  • Tier 2: Block print border                         │
+│  • Tier 3: Bead embroidery tassels at hem             │
+│ Details: Square neckline front + back, short puff     │
+│  sleeves with embroidered cuff, concealed zip,        │
+│  side pockets                                         │
+│ Neckline: Square neck with embroidered border         │
+│ Sleeve: Short puff sleeve with gathered head          │
+│ Colors: Ivory base + full spectrum embroidery —       │
+│  crimson, gold, indigo, sage, blush, rust + mirrors   │
+│ Styling: Bold silver necklace, strappy heels,         │
+│  clutch — wedding/Diwali ready                        │
+├──────────────────────────────────────────────────────┤
+│ "When the desert finally blooms — a celebration      │
+│  of craft, color, and the women who made it"         │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<hr>
+<h3>6. FLAT SKETCH REFERENCE (For Drawing)</h3>
+<h4>Measurements / Proportions (Standard Women's Size M)</h4>
+<p>For each flat sketch include:</p>
+<ul>
+<li>Front view + Back view</li>
+<li>Callouts for craft technique placement</li>
+<li>Callouts for special details (pockets, closures, embellishments)</li>
+<li>Fabric notation</li>
+<li>Color notation</li>
+<h4>Silhouette Templates to Draw</h4>
+<div class="md-table-wrap"><table><tr><th>Look</th><th>Silhouette Type</th><th>Key Drawing Notes</th></tr><tr><td>1</td><td>Shirt dress</td><td>Collar, placket, pockets, pebble pattern distribution</td></tr><tr><td>2</td><td>Kurta + Pant</td><td>A-line shape, embroidered borders, mirror placement</td></tr><tr><td>3</td><td>Wrap top + Flared pant</td><td>Wrapping lines, asymmetrical embroidery, flare width</td></tr><tr><td>4</td><td>Jumpsuit</td><td>Wide leg, belt, block print pattern, pocket placement</td></tr><tr><td>5</td><td>Jacket + Skirt</td><td>Jacket opening, embroidery coverage, skirt shape</td></tr><tr><td>6</td><td>Tiered maxi dress</td><td>Yoke detail, tier lines, puff sleeve, square neckline</td></tr></table></div>
+<hr>
+<h3>7. COLLECTION FLOW / STYLING SEQUENCE</h3>
+<p>When presented as a lookbook or on the board, arrange in this order:</p>
+<pre><code>
+Day Wear               Evening Wear            Festive
+──────────────────────  ────────────────────  ─────────────────
+Look 1: Dawn Walk       Look 4: Indigo Night   Look 6: Full Bloom
+(Shirt dress, casual)   (Jumpsuit, evening)    (Maxi dress)
+
+Look 2: Dune            Look 5: Rabari Queen
+(Kurta set, office)     (Jacket set, occasion)
+
+Look 3: Cactus Bloom    
+(Wrap set, brunch)
+</code></pre>
+<h4>Versatility Note (Okhai's Core Principle)</h4>
+<ul>
+<li>Look 1 can be belted for evening</li>
+<li>Look 2 pant can pair with Look 5 jacket</li>
+<li>Look 3 top can pair with Look 4 pants</li>
+<li>All looks transition from casual → work → festive</li>
+<hr>
+<h3>8. ACCESSORIES PROPOSAL (Smaller items for board)</h3>
+<div class="md-table-wrap"><table><tr><th>Item</th><th>Craft</th><th>Connection</th></tr><tr><td><strong>Mirror clutch</strong></td><td>Appliqué + mirror work on cotton</td><td>Mini version of the craft</td></tr><tr><td><strong>Thread tassel earrings</strong></td><td>Embroidery thread wrapped</td><td>Made from scrap thread</td></tr><tr><td><strong>Block print scarf</strong></td><td>Ajrakh block print on cotton</td><td>Can be belt, headwrap, bag accessory</td></tr><tr><td><strong>Bead bracelet</strong></td><td>Bead embroidery on fabric band</td><td>Daily wear reminder</td></tr><tr><td><strong>Patchwork tote</strong></td><td>Scrap fabric patchwork</td><td>Zero-waste principle</td></tr></table></div>
+<hr>
+<h3>9. COLLECTION BOARD LAYOUT (For NIFT Submission)</h3>
+<p>This board should show the <strong>entire collection</strong> at a glance.</p>
+<pre><code>
+┌────────────────────────────────────────────────────────────────────┐
+│          COLLECTION: "THAR — Where the Desert Blooms"              │
+│                       by [Student Name]                            │
+├──────────┬──────────┬──────────┬──────────┬──────────┬────────────┤
+│          │          │          │          │          │            │
+│ LOOK 1   │ LOOK 2   │ LOOK 3   │ LOOK 4   │ LOOK 5   │  LOOK 6   │
+│ Dawn     │ Dune     │ Cactus   │ Indigo   │ Rabari   │  Full     │
+│ Walk     │          │ Bloom    │ Night    │ Queen    │  Bloom    │
+│          │          │          │          │          │            │
+│ [Flat    │ [Flat    │ [Flat    │ [Flat    │ [Flat    │ [Flat     │
+│ sketch]  │ sketch]  │ sketch]  │ sketch]  │ sketch]  │ sketch]   │
+│          │          │          │          │          │            │
+│ Color:   │ Color:   │ Color:   │ Color:   │ Color:   │ Color:    │
+│ Sand     │ Terracotta│ Sage    │ Indigo   │ Black +  │ Ivory +   │
+│ + Rust   │ + Gold   │ + Blush  │ + White  │ Crimson  │ Full      │
+│          │          │ + Gold   │ + Silver │ + Gold   │ Spectrum  │
+├──────────┴──────────┴──────────┴──────────┴──────────┴────────────┤
+│  Color Story Bar → Sand → Dune → Rust → Sage → Indigo → Crimson   │
+│  Craft Tags: Appliqué | Mirror Work | Rabari Stitch | Ajrakh      │
+│  | Suf Embroidery | Beadwork | Patchwork | Block Print             │
+└────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h4>Fabric Swatches on Collection Board</h4>
+<p>Staple/glue actual fabric swatches in a row below:</p>
+<ul>
+<li>Cream handloom cotton | Terracotta cotton | Sage cotton twill | Indigo Ajrakh cotton | Black cotton | Ivory cotton</li>
+<hr>
+<h3>10. SUMMARY: ALL 6 LOOKS AT A GLANCE</h3>
+<div class="md-table-wrap"><table><tr><th>#</th><th>Name</th><th>Category</th><th>Hero Craft</th><th>Base Color</th><th>Accent Color</th></tr><tr><td>1</td><td>Dawn Walk</td><td>Shirtdress</td><td>Reverse Appliqué</td><td>Sand Beige</td><td>Rust</td></tr><tr><td>2</td><td>Dune</td><td>Kurta Set</td><td>Mirror Work + Rabari Stitch</td><td>Terracotta</td><td>Gold/Indigo</td></tr><tr><td>3</td><td>Cactus Bloom</td><td>Wrap Top + Pants</td><td>Suf Embroidery + Beadwork</td><td>Sage</td><td>Blush/Crimson</td></tr><tr><td>4</td><td>Indigo Night</td><td>Jumpsuit</td><td>Ajrakh Block Print + Mirrors</td><td>Indigo</td><td>White/Silver</td></tr><tr><td>5</td><td>Rabari Queen</td><td>Jacket + Skirt</td><td>Rabari Embroidery + Patchwork</td><td>Black</td><td>Crimson/Gold</td></tr><tr><td>6</td><td>Full Bloom</td><td>Maxi Dress</td><td>All Crafts Combined</td><td>Ivory</td><td>Full Spectrum</td></tr></table></div>
+<h4>Sustainability Score</h4>
+<div class="md-table-wrap"><table><tr><th>Look</th><th>Zero-Waste Cut</th><th>Natural Fabric</th><th>Natural Dye</th><th>Biodegradable</th></tr><tr><td>1</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>2</td><td>✓</td><td>✓</td><td>✓ (partial)</td><td>✓</td></tr><tr><td>3</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>4</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>5</td><td>✓</td><td>✓</td><td>✓ (partial)</td><td>✓</td></tr><tr><td>6</td><td>✓</td><td>✓</td><td>✓ (partial)</td><td>✓</td></tr></table></div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ═══ ACTIVE NAV LINK ═══ -->
+<script>
+const sections = document.querySelectorAll('section');
+const links = document.querySelectorAll('nav a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const id = entry.target.id;
+      const match = document.querySelector(`nav a[href="#${id}"]`);
+      if (match) match.classList.add('active');
+    }
+  });
+}, { threshold: .3 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
